@@ -14,6 +14,7 @@ function Header() {
         <Link to="/pricing">Pricing</Link>
         <Link to="/products" >Products</Link>
         <Link to="/signup">Signup</Link>
+        <Link to="/admin">Admin</Link>
       </nav>
       <button onClick={logout}>Logout</button>
     </header>

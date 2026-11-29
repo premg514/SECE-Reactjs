@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod"; // or 'zod/v4'
+import { useNavigate } from "react-router-dom";
 
 const schema = z.object({
   email: z.string().min(1, "Email is required"),
@@ -15,10 +16,11 @@ export default function Signup() {
     formState: { errors },
   } = useForm({ resolver: zodResolver(schema) });
 
+  const naviagte = useNavigate()
   const KEY = "ifdiopnfpienfpiewnoifjroifewjnoifnoiewnOEINFOIN";
   function submit(data) {
     localStorage.setItem("key", KEY);
-    return <Navigation to="/" />
+    return naviagte("/")
   }
   return (
     <form onSubmit={handleSubmit(submit)}>

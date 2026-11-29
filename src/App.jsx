@@ -10,6 +10,7 @@ import Products from "./pages/Products";
 import ProductDetails from "./pages/ProductDetails";
 import Important from "./pages/Important";
 import ProtectedRoute from "./components/ProtectedRoute";
+import Admin from "./pages/Admin";
 
 function App() {
   return (
@@ -30,6 +31,7 @@ function App() {
         />
         <Route path="/product/:id" element={<ProductDetails />} />
         <Route path="/fruits/:fruitname" element={<Fruits />} />
+        <Route path="/admin" element={<Admin />} />
         <Route
           path="/important"
           element={

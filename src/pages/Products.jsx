@@ -10,7 +10,7 @@ export default function Products() {
   useEffect(function () {
     async function fetchProducts() {
       try {
-        const response = await fetch("https://fakestoreapi.com/products");
+        const response = await fetch("http://localhost:3003/products");
 
         const data = await response.json();
         setProducts(data);
@@ -21,6 +21,7 @@ export default function Products() {
 
     fetchProducts();
   }, []);
+  console.log(products);
 
   return (
     <div className="products-container">
