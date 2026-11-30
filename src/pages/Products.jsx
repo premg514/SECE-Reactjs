@@ -3,6 +3,7 @@ import ProductCard from "../components/ProductCard";
 import { OrbitProgress } from "react-loading-indicators";
 import "./Products.css";
 import { Link } from "react-router-dom";
+import { Meteors } from "@/components/ui/meteors";
 
 export default function Products() {
   const [products, setProducts] = useState([]);
@@ -24,22 +25,26 @@ export default function Products() {
   console.log(products);
 
   return (
-    <div className="products-container">
-      <h1>Our Products</h1>
+    <div className="relative h-[500px] w-full overflow-hidden">
+      <Meteors />
 
-      {products.length > 0 ? (
-        <div className="products-grid">
-          {products.map(function (product) {
-            return (
-              <Link to={`/product/${product.id}`}>
-                <ProductCard key={product.id} product={product} />
-              </Link>
-            );
-          })}
-        </div>
-      ) : (
-        <OrbitProgress color="#32cd32" size="medium" />
-      )}
+      <div className="products-container">
+        <h1>Our Products</h1>
+
+        {products.length > 0 ? (
+          <div className="products-grid">
+            {products.map(function (product) {
+              return (
+                <Link to={`/product/${product.id}`}>
+                  <ProductCard key={product.id} product={product} />
+                </Link>
+              );
+            })}
+          </div>
+        ) : (
+          <OrbitProgress color="#32cd32" size="medium" />
+        )}
+      </div>
     </div>
   );
 }

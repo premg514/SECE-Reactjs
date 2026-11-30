@@ -115,3 +115,17 @@ export default function Admin() {
     </div>
   );
 }
+
+//Normal = Form
+// {
+//     name: "Mac Book",
+//     price: 99999,
+//     image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSotCFcQyM1Oxd9Bs5_QPV3OwAzigOg8k1wvWYg1SXdBA&s=10"
+// }
+
+// //JSON
+// {
+//     "name": "Mac Book",
+//     "price": 99999,
+//     "image":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSotCFcQyM1Oxd9Bs5_QPV3OwAzigOg8k1wvWYg1SXdBA&s=10"
+// }
