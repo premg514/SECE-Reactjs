@@ -1,7 +1,6 @@
-import React from "react";
 import { Navigate } from "react-router-dom";
 
+// Any logged-in user (USER or ADMIN)
 export default function ProtectedRoute({ children }) {
-    
-  return localStorage.getItem("key") ? children: <Navigate to="/signup" /> ;
+  return localStorage.getItem("token") ? children : <Navigate to="/login" />;
 }

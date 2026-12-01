@@ -1,30 +1,46 @@
-import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { clearLoginSession } from "../lib/auth";
 
 export default function ProductDetails() {
   const { id } = useParams();
+  const [product, setProduct] = useState(null);
+  const navigate = useNavigate();
 
-  const [products, setProducts] = useState([]);
+  useEffect(
+    function () {
+      async function fetchProduct() {
+        try {
+          // The backend has no "get one product" endpoint, so get all and find this id
+          const response = await fetch("http://localhost:3003/products", {
+            headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+          });
 
-  useEffect(function () {
-    async function fetchProducts() {
-      try {
-        const response = await fetch(`https://fakestoreapi.com/products/${id}`);
+          if (response.status === 401) {
+            clearLoginSession();
+            return navigate("/login");
+          }
 
-        const data = await response.json();
-        setProducts(data);
-      } catch (e) {
-        console.error(e);
+          const data = await response.json();
+          setProduct(data.find((p) => p.id === Number(id)));
+        } catch (e) {
+          console.error(e);
+        }
       }
-    }
 
-    fetchProducts();
-  }, []);
+      fetchProduct();
+    },
+    [id],
+  );
+
+  if (product === null) return <p>Loading...</p>;
+  if (product === undefined) return <p>Product not found</p>;
 
   return (
     <div>
-      <img src={products.image} alt="" />
-      <p>{products.description}</p>
+      <img src={product.image} alt={product.name} />
+      <h2>{product.name}</h2>
+      <p>₹{product.price}</p>
     </div>
   );
 }

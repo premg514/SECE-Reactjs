@@ -2,16 +2,25 @@ import { useEffect, useState } from "react";
 import ProductCard from "../components/ProductCard";
 import { OrbitProgress } from "react-loading-indicators";
 import "./Products.css";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { clearLoginSession } from "../lib/auth";
 import { Meteors } from "@/components/ui/meteors";
 
 export default function Products() {
   const [products, setProducts] = useState([]);
+  const navigate = useNavigate();
 
   useEffect(function () {
     async function fetchProducts() {
       try {
-        const response = await fetch("http://localhost:3003/products");
+        const response = await fetch("http://localhost:3003/products", {
+          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+        });
+
+        if (response.status === 401) {
+          clearLoginSession(); // not logged in or token expired
+          return navigate("/login");
+        }
 
         const data = await response.json();
         setProducts(data);
@@ -22,7 +31,6 @@ export default function Products() {
 
     fetchProducts();
   }, []);
-  console.log(products);
 
   return (
     <div className="relative h-[500px] w-full overflow-hidden">
@@ -35,8 +43,8 @@ export default function Products() {
           <div className="products-grid">
             {products.map(function (product) {
               return (
-                <Link to={`/product/${product.id}`}>
-                  <ProductCard key={product.id} product={product} />
+                <Link key={product.id} to={`/product/${product.id}`}>
+                  <ProductCard product={product} />
                 </Link>
               );
             })}

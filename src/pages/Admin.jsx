@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import AdminForm from "../components/admin/AdminForm";
 import AdminTable from "../components/admin/AdminTable";
+import { clearLoginSession } from "../lib/auth";
 import "./Admin.css";
 
 export default function Admin() {
@@ -8,15 +10,34 @@ export default function Admin() {
   const [editingProduct, setEditingProduct] = useState(null); // null = adding a new product
   const [message, setMessage] = useState("");
   const [reload, setReload] = useState(0);
+  const navigate = useNavigate();
+
+  // Every product request needs the login token
+  const headers = {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${localStorage.getItem("token")}`,
+  };
+
+  // Show the right message when a request fails
+  async function handleError(response) {
+    if (response.status === 401) {
+      clearLoginSession(); // token missing or expired
+      navigate("/login");
+    } else if (response.status === 403) {
+      setMessage("You are not allowed to do this");
+    } else {
+      setMessage(await response.text()); // e.g. "product with id 1 already exists"
+    }
+  }
 
   // GET all products (runs again every time "reload" changes)
   useEffect(
     function () {
       async function fetchProducts() {
         try {
-          const response = await fetch("http://localhost:3003/products");
-          const data = await response.json();
-          setProducts(data);
+          const response = await fetch("http://localhost:3003/products", { headers });
+          if (!response.ok) return handleError(response);
+          setProducts(await response.json());
         } catch {
           setMessage("Cannot reach server at localhost:3003");
         }
@@ -32,7 +53,7 @@ export default function Admin() {
     try {
       const response = await fetch("http://localhost:3003/products", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify(product),
       });
 
@@ -41,9 +62,7 @@ export default function Admin() {
         setReload(reload + 1);
         return true;
       }
-
-      const error = await response.json();
-      setMessage(error.message || error.error);
+      await handleError(response);
     } catch {
       setMessage("Cannot reach server at localhost:3003");
     }
@@ -55,8 +74,8 @@ export default function Admin() {
     try {
       const response = await fetch(`http://localhost:3003/products/${product.id}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(product),
+        headers,
+        body: JSON.stringify({ name: product.name, price: product.price, image: product.image }),
       });
 
       if (response.ok) {
@@ -65,9 +84,7 @@ export default function Admin() {
         setReload(reload + 1);
         return true;
       }
-
-      const error = await response.json();
-      setMessage(error.message || error.error);
+      await handleError(response);
     } catch {
       setMessage("Cannot reach server at localhost:3003");
     }
@@ -81,14 +98,14 @@ export default function Admin() {
     try {
       const response = await fetch(`http://localhost:3003/products/${id}`, {
         method: "DELETE",
+        headers,
       });
 
       if (response.ok) {
         setMessage(await response.text()); // "deleted"
         setReload(reload + 1);
       } else {
-        const error = await response.json();
-        setMessage(error.message || error.error);
+        await handleError(response);
       }
     } catch {
       setMessage("Cannot reach server at localhost:3003");
@@ -115,17 +132,3 @@ export default function Admin() {
     </div>
   );
 }
-
-//Normal = Form
-// {
-//     name: "Mac Book",
-//     price: 99999,
-//     image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSotCFcQyM1Oxd9Bs5_QPV3OwAzigOg8k1wvWYg1SXdBA&s=10"
-// }
-
-// //JSON
-// {
-//     "name": "Mac Book",
-//     "price": 99999,
-//     "image":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSotCFcQyM1Oxd9Bs5_QPV3OwAzigOg8k1wvWYg1SXdBA&s=10"
-// }

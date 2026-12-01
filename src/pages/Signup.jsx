@@ -1,40 +1,75 @@
-import React from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
-
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod"; // or 'zod/v4'
-import { useNavigate } from "react-router-dom";
-
-const schema = z.object({
-  email: z.string().min(1, "Email is required"),
-});
+import { Link, useNavigate } from "react-router-dom";
+import "./auth/auth.css";
 
 export default function Signup() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
-  } = useForm({ resolver: zodResolver(schema) });
+    formState: { errors, isSubmitting },
+  } = useForm();
+  const [message, setMessage] = useState("");
+  const navigate = useNavigate();
 
-  const naviagte = useNavigate()
-  const KEY = "ifdiopnfpienfpiewnoifjroifewjnoifnoiewnOEINFOIN";
-  function submit(data) {
-    localStorage.setItem("key", KEY);
-    return naviagte("/")
+  async function onSubmit(formData) {
+    setMessage("");
+    try {
+      const response = await fetch("http://localhost:3003/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData), // { email, password, role }
+      });
+
+      // Backend always answers 200 with plain text, so check the text
+      const text = await response.text();
+      if (text === "user registered" || text === "admin registered") {
+        navigate("/login");
+      } else {
+        setMessage(text); // "email already exists" etc.
+      }
+    } catch {
+      setMessage("Cannot reach server at localhost:3003");
+    }
   }
+
   return (
-    <form onSubmit={handleSubmit(submit)}>
-      <input placeholder="username" {...register("email")} />
-      <p>{errors.email?.message}</p>
+    <main className="auth-page">
+      <section className="auth-card">
+        <p className="auth-eyebrow">Create an account</p>
+        <h2>Register</h2>
+        <p className="auth-description">Enter your details to get started.</p>
 
-      <input
-        placeholder="password"
-        type="password"
-        {...register("passsword")}
-      />
-      <p>{errors.password?.message}</p>
+        <form className="auth-form" onSubmit={handleSubmit(onSubmit)}>
+          <label className="auth-field">
+            Email
+            <input className="auth-simple-input" type="email" {...register("email", { required: "Email is required" })} />
+            <span className="auth-error">{errors.email?.message}</span>
+          </label>
 
-      <button type="submit">Submit</button>
-    </form>
+          <label className="auth-field">
+            Password
+            <input className="auth-simple-input" type="password" {...register("password", { required: "Password is required" })} />
+            <span className="auth-error">{errors.password?.message}</span>
+          </label>
+
+          <label className="auth-field">
+            Role
+            <select className="auth-simple-input" defaultValue="" {...register("role", { required: "Please select a role" })}>
+              <option value="" disabled>Select a role</option>
+              <option value="USER">User</option>
+              <option value="ADMIN">Admin</option>
+            </select>
+            <span className="auth-error">{errors.role?.message}</span>
+          </label>
+
+          {message && <p className="auth-message">{message}</p>}
+
+          <button className="auth-submit" type="submit" disabled={isSubmitting}>Register</button>
+        </form>
+
+        <p className="auth-switch">Already registered? <Link to="/login">Login</Link></p>
+      </section>
+    </main>
   );
 }
